@@ -17,8 +17,8 @@ jobs:
     env:
       UPCLOUD_TOKEN: ${{ secrets.UPCLOUD_TOKEN }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-go@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - run: go run ./tools/pricegen fx
@@ -30,7 +30,7 @@ jobs:
       - name: Hetzner, OVHcloud, Scaleway
         run: go run ./tools/pricegen eu
       - run: go test ./...
-      - uses: peter-evans/create-pull-request@v7
+      - uses: peter-evans/create-pull-request@v8
         with:
           branch: prices/refresh
           commit-message: "prices: monthly refresh"
