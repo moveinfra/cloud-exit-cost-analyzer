@@ -4,7 +4,7 @@
   "region": "fsn1",
   "location": "Falkenstein",
   "currency": "EUR",
-  "generated": "2026-11-21",
+  "generated": "2026-12-01",
   "source": "https://www.hetzner.com/cloud/cost-optimized/",
   "note": "Plan list checked by hand on the Hetzner website (no API token in this run). A primary IPv4 address is billed separately.",
   "plans": [
