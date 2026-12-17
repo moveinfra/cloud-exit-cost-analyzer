@@ -48,7 +48,7 @@ instances report slightly less than their nominal size). No app changes. Include
 ### 2. Current requests
 What the scheduler needs today, packed onto the cheapest set of identical servers:
 
-- demand = sum of pod requests (the larger of the app containers' sum and the largest init container, plus pod overhead);
+- demand = sum of pod requests (the larger of the app containers' and sidecars' sum and the largest init container with the sidecars started before it, plus pod overhead);
 - DaemonSet requests are counted on every node instead of once;
 - each server keeps `estimate.nodeReserve` (10%) free for the OS and kubelet;
 - the largest single pod must fit on one server;

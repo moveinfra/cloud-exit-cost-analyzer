@@ -1110,7 +1110,7 @@
         "standard": 0.059
       },
       "controlPlaneHourly": 0.1,
-      "loadBalancerHourly": 0.006
+      "loadBalancerHourly": 0.027
     },
     "eu-central-2": {
       "instances": {
@@ -2175,7 +2175,7 @@
         "standard": 0.05225
       },
       "controlPlaneHourly": 0.1,
-      "loadBalancerHourly": 0.0053
+      "loadBalancerHourly": 0.02394
     },
     "eu-south-1": {
       "instances": {
@@ -2640,7 +2640,7 @@
         "standard": 0.05775
       },
       "controlPlaneHourly": 0.1,
-      "loadBalancerHourly": 0.0059
+      "loadBalancerHourly": 0.0265
     },
     "eu-south-2": {
       "instances": {
@@ -3391,7 +3391,7 @@
         "standard": 0.055
       },
       "controlPlaneHourly": 0.1,
-      "loadBalancerHourly": 0.0056
+      "loadBalancerHourly": 0.0252
     },
     "eu-west-1": {
       "instances": {
@@ -7242,7 +7242,7 @@
         "standard": 0.05
       },
       "controlPlaneHourly": 0.1,
-      "loadBalancerHourly": 0.005
+      "loadBalancerHourly": 0.0225
     },
     "us-east-2": {
       "instances": {

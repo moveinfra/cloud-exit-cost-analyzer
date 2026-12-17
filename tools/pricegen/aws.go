@@ -73,7 +73,7 @@ func genAWS() error {
 		if err := awsOffer("AWSELB", region, func(p awsProduct) string {
 			// usagetype is "EUC1-LoadBalancerUsage"; us-east-1 has no region prefix
 			if u := p.Attributes["usagetype"]; p.ProductFamily == "Load Balancer-Network" && (u == "LoadBalancerUsage" || strings.HasSuffix(u, "-LoadBalancerUsage")) &&
-				!strings.Contains(u, "Outposts") {
+				!strings.Contains(u, "Outposts") && !strings.HasSuffix(u, "TS-LoadBalancerUsage") { // TS: the trust store add-on, not the load balancer
 				return "lb"
 			}
 			return ""
