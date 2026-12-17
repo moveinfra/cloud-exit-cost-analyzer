@@ -238,16 +238,25 @@ func owner(p *corev1.Pod) (kind, name string) {
 	return "Pod", p.Name
 }
 
-// podRequests is what the scheduler reserves: the larger of the sum of app containers and the largest init container.
+// podRequests is what the scheduler reserves: the larger of what runs side by side (app containers and sidecars) and the
+// largest init container together with the sidecars started before it. A sidecar is an init container that keeps running.
 func podRequests(p *corev1.Pod) (cpu, mem int64) {
 	for _, c := range p.Spec.Containers {
 		cpu += c.Resources.Requests.Cpu().MilliValue()
 		mem += c.Resources.Requests.Memory().Value()
 	}
+	var sideCPU, sideMem, initCPU, initMem int64
 	for _, c := range p.Spec.InitContainers {
-		cpu = max(cpu, c.Resources.Requests.Cpu().MilliValue())
-		mem = max(mem, c.Resources.Requests.Memory().Value())
+		c1, m1 := c.Resources.Requests.Cpu().MilliValue(), c.Resources.Requests.Memory().Value()
+		if c.RestartPolicy != nil && *c.RestartPolicy == corev1.ContainerRestartPolicyAlways {
+			sideCPU += c1
+			sideMem += m1
+			continue
+		}
+		initCPU = max(initCPU, sideCPU+c1)
+		initMem = max(initMem, sideMem+m1)
 	}
+	cpu, mem = max(cpu+sideCPU, initCPU), max(mem+sideMem, initMem)
 	if o := p.Spec.Overhead; o != nil {
 		cpu += o.Cpu().MilliValue()
 		mem += o.Memory().Value()

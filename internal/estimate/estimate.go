@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -29,6 +30,11 @@ type Options struct {
 	PlanFamilies        []string           // UpCloud plan families to use for nodes (general, HICPU, HIMEM, ...)
 }
 
+// DefaultOptions are the settings of an analyzer that was not configured. Build uses numbers as given: 0 means 0.
+func DefaultOptions() Options {
+	return Options{MinNodes: 3, CPUHeadroom: 0.25, MemoryHeadroom: 0.15, NodeReserve: 0.1}
+}
+
 func (o *Options) defaults() {
 	if o.Provider == "" {
 		o.Provider = "upcloud"
@@ -36,21 +42,9 @@ func (o *Options) defaults() {
 	if o.Zone == "" {
 		o.Zone = "de-fra1"
 	}
-	if o.MinNodes == 0 {
-		o.MinNodes = 3
-	}
-	if o.CPUHeadroom == 0 {
-		o.CPUHeadroom = 0.25
-	}
-	if o.MemoryHeadroom == 0 {
-		o.MemoryHeadroom = 0.15
-	}
 	if len(o.PlanFamilies) == 0 {
 		// Production plans. DEV and STARTER are hobby tiers, CLOUDNATIVE is billed by use.
 		o.PlanFamilies = []string{"general", "HICPU", "HIMEM"}
-	}
-	if o.NodeReserve == 0 {
-		o.NodeReserve = 0.1
 	}
 }
 
@@ -727,7 +721,7 @@ func roundUp(v, step int64) int64 { return (v + step - 1) / step * step }
 
 func mib(b int64) string {
 	if b >= gib && b%(gib/4) == 0 {
-		return fmt.Sprintf("%.2gGi", float64(b)/gib)
+		return strconv.FormatFloat(float64(b)/gib, 'f', -1, 64) + "Gi"
 	}
 	return fmt.Sprintf("%dMi", b>>20)
 }

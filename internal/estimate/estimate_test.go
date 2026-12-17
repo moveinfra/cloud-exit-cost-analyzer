@@ -153,7 +153,7 @@ func TestSnapshot(t *testing.T) {
 
 func TestBuild(t *testing.T) {
 	snap, store := cluster(t)
-	r, err := estimate.Build(snap, store, book(), estimate.Options{})
+	r, err := estimate.Build(snap, store, book(), estimate.DefaultOptions())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -212,7 +212,7 @@ func TestProviders(t *testing.T) {
 		"tiny": {ID: "tiny", Name: "Tiny", Region: "x", StorageGBMonth: 0.1, LoadBalancerMonthly: 1, ControlPlaneMonthly: 1, ControlPlaneProduct: "k8s",
 			Plans: []pricing.Plan{{Name: "small", Fam: "general", Cores: 1, MemoryMiB: 1024, Monthly: 1}}},
 	}
-	r, err := estimate.Build(snap, store, b, estimate.Options{Provider: "hetzner"})
+	r, err := estimate.Build(snap, store, b, withProvider("hetzner"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -239,7 +239,7 @@ func TestProviders(t *testing.T) {
 			t.Fatalf("scaleway: %+v", te)
 		}
 	}
-	if _, err := estimate.Build(snap, store, b, estimate.Options{Provider: "nowhere"}); err == nil {
+	if _, err := estimate.Build(snap, store, b, withProvider("nowhere")); err == nil {
 		t.Fatal("an unknown provider must fail")
 	}
 }
@@ -253,7 +253,7 @@ func TestAlreadyOnUpCloud(t *testing.T) {
 		Volumes:       []collect.Volume{{Name: "pv", Type: "maxiops", GB: 100, Phase: "Bound"}},
 		LoadBalancers: []string{"ns/web"},
 	}
-	r, err := estimate.Build(snap, usage.New(), book(), estimate.Options{})
+	r, err := estimate.Build(snap, usage.New(), book(), estimate.DefaultOptions())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -263,5 +263,33 @@ func TestAlreadyOnUpCloud(t *testing.T) {
 	}
 	if r.Recommendations == nil || r.Scenarios[0].Lines == nil {
 		t.Fatal("lists must be empty, not nil, so the JSON has [] instead of null")
+	}
+}
+
+func withProvider(name string) estimate.Options {
+	o := estimate.DefaultOptions()
+	o.Provider = name
+	return o
+}
+
+// headroom 0 in the chart means no headroom, not the default.
+func TestZeroSettingsAreKept(t *testing.T) {
+	snap, store := cluster(t)
+	def, err := estimate.Build(snap, store, book(), estimate.DefaultOptions())
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := estimate.DefaultOptions()
+	o.CPUHeadroom, o.MemoryHeadroom, o.NodeReserve = 0, 0, 0
+	zero, err := estimate.Build(snap, store, book(), o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	smaller := false
+	for i, w := range zero.Workloads {
+		smaller = smaller || w.SuggestMemBytes < def.Workloads[i].SuggestMemBytes || w.SuggestCPUMilli < def.Workloads[i].SuggestCPUMilli
+	}
+	if !smaller {
+		t.Error("headroom 0 gives the same suggestions as the default headroom")
 	}
 }
